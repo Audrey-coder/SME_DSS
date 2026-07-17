@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Expense Management</h1>
+
+<a href="{% url 'dashboard' %}">
+    Back to Dashboard
+</a>
+
+<hr>
+
+<button onclick="openModal()">
+    Add Expense
+</button>
+
+<br><br>
+
+<table border="1">
+
+<tr>
+    <th>Category</th>
+    <th>Amount</th>
+    <th>Date</th>
+    <th>Actions</th>
+</tr>
+
+{% for expense in expenses %}
+
+<tr>
+
+```
+<td>{{ expense.category }}</td>
+
+<td>{{ expense.amount }}</td>
+
+<td>{{ expense.expense_date }}</td>
+
+<td>
+
+    <a href="{% url 'update_expense' expense.id %}"
+    class="btn btn-warning btn-sm">
+        Edit
+    </a>
+
+    |
+
+    <a href="{% url 'delete_expense' expense.id %}"
+    class="btn btn-danger btn-sm">
+        Delete
+    </a>
+
+</td>
+```
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<div id="expenseModal"
+     style="display:none;
+            position:fixed;
+            top:20%;
+            left:35%;
+            background:white;
+            padding:20px;
+            border:1px solid black;">
+
+```
+<h2>Add Expense</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save
+    </button>
+
+</form>
+
+<button onclick="closeModal()">
+    Close
+</button>
+```
+
+</div>
+
+<script>
+
+function openModal(){
+    document.getElementById("expenseModal").style.display="block";
+}
+
+function closeModal(){
+    document.getElementById("expenseModal").style.display="none";
+}
+
+</script>
+
+{% if editing %}
+<script>
+    document.getElementById("expenseModal").style.display = "block";
+</script>
+{% endif %}
+
+{% endblock %}

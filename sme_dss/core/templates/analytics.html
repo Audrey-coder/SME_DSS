@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1 class="mb-4">Business Analytics</h1>
+
+    <div class="row">
+
+        <div class="col-md-4">
+
+            <div class="card mb-3">
+
+                <div class="card-body">
+
+                    <h5>Total Revenue</h5>
+
+                    <h2>KES {{ total_revenue }}</h2>
+
+                    <p>Total income generated from sales.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card mb-3">
+
+                <div class="card-body">
+
+                    <h5>Total Expenses</h5>
+
+                    <h2>KES {{ total_expenses }}</h2>
+
+                    <p>Total operational expenses recorded.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card mb-3">
+
+                <div class="card-body">
+
+                    <h5>Net Profit</h5>
+
+                    <h2>KES {{ net_profit }}</h2>
+
+                    <p>Revenue minus Expenses.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <h5>Inventory Items</h5>
+
+            <h2>{{ total_inventory }}</h2>
+
+            <p>Items currently tracked in inventory.</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <hr>
+
+    <h3>Business Insights</h3>
+
+    <ul>
+
+        {% if net_profit > 0 %}
+            <li>The business is currently operating at a profit.</li>
+        {% elif net_profit < 0 %}
+            <li>The business is currently operating at a loss.</li>
+        {% else %}
+            <li>The business is currently breaking even.</li>
+        {% endif %}
+
+        {% if total_expenses > total_revenue %}
+            <li>Expenses exceed revenue and cost reduction may be required.</li>
+        {% endif %}
+
+    </ul>
+
+    <a href="{% url 'dashboard' %}"
+       class="btn btn-secondary">
+
+       Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

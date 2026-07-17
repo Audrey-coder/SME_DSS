@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="mb-4">Dashboard</h1>
+
+<div class="row">
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Revenue</h5>
+                <h3>KES {{ total_revenue }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Expenses</h5>
+                <h3>KES {{ total_expenses }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Net Profit</h5>
+                <h3>KES {{ net_profit }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Inventory Items</h5>
+                <h3>{{ total_inventory }}</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+    <div class="col-md-3">
+
+        <div class="card">
+
+            <div class="card-body">
+
+                <h5>Sales</h5>
+
+                <p>Manage sales records.</p>
+
+                <a href="{% url 'sales' %}"
+                   class="btn btn-primary">
+
+                   Open
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card">
+
+            <div class="card-body">
+
+                <h5>Expenses</h5>
+
+                <p>Manage expense records.</p>
+
+                <a href="{% url 'expenses' %}"
+                   class="btn btn-primary">
+
+                   Open
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card">
+
+            <div class="card-body">
+
+                <h5>Inventory</h5>
+
+                <p>Manage inventory records.</p>
+
+                <a href="{% url 'inventory' %}"
+                   class="btn btn-primary">
+
+                   Open
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card">
+
+            <div class="card-body">
+
+                <h5>Analytics</h5>
+
+                <p>View business insights.</p>
+
+                <a href="{% url 'analytics' %}"
+                   class="btn btn-success">
+
+                   Open
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

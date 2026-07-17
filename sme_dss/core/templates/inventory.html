@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Inventory Management</h1>
+
+<a href="{% url 'dashboard' %}">
+    Back to Dashboard
+</a>
+
+<hr>
+
+<button onclick="openModal()">
+    Add Item
+</button>
+
+<br><br>
+
+<table border="1">
+
+<tr>
+    <th>Item</th>
+    <th>Quantity</th>
+    <th>Reorder Level</th>
+    <th>Actions</th>
+</tr>
+
+{% for item in inventory %}
+
+<tr>
+
+```
+<td>{{ item.item_name }}</td>
+
+<td>{{ item.quantity }}</td>
+
+<td>{{ item.reorder_level }}</td>
+
+<td>
+
+    <a href="{% url 'update_inventory' item.id %}"
+    class="btn btn-warning btn-sm">
+        Edit
+    </a>
+
+    |
+
+    <a href="{% url 'delete_inventory' item.id %}"
+    class="btn btn-danger btn-sm">
+        Delete
+    </a>
+
+</td>
+```
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<div id="inventoryModal"
+     style="display:none;
+            position:fixed;
+            top:20%;
+            left:35%;
+            background:white;
+            padding:20px;
+            border:1px solid black;">
+
+```
+<h2>Add Inventory Item</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save
+    </button>
+
+</form>
+
+<button onclick="closeModal()">
+    Close
+</button>
+```
+
+</div>
+
+<script>
+
+function openModal(){
+    document.getElementById("inventoryModal").style.display="block";
+}
+
+function closeModal(){
+    document.getElementById("inventoryModal").style.display="none";
+}
+
+</script>
+
+{% if editing %}
+<script>
+    document.getElementById("inventoryModal").style.display = "block";
+</script>
+{% endif %}
+
+{% endblock %}

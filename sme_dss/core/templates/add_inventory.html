@@ -1,0 +1,19 @@
+<h1>Add Inventory Item</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save Item
+    </button>
+
+</form>
+
+<a href="{% url 'inventory' %}">
+    ← Back
+</a>
+
+<hr>
