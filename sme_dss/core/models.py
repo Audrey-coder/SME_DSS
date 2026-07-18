@@ -2,6 +2,7 @@ from django.db import models
 
 class Inventory(models.Model):
     item_name = models.CharField(max_length=100)
+    category = models.CharField(max_length=50, default="General")
     quantity = models.IntegerField()
     reorder_level = models.IntegerField()
 

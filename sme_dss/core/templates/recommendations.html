@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1 class="mb-4">Decision Support Recommendations</h1>
+
+    {% if recommendations %}
+
+        {% for recommendation in recommendations %}
+
+            <div class="alert alert-info">
+
+                {{ recommendation }}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-success">
+
+            Business performance is healthy. No recommendations at this time.
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}"
+       class="btn btn-secondary">
+
+        Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

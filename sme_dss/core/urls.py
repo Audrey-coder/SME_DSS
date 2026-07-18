@@ -69,4 +69,10 @@ path(
     name='analytics'
 ),
 
+path(
+    "reports/",
+    views.reports,
+    name="reports"
+),
+
 ]

@@ -2,23 +2,52 @@
 
 {% block content %}
 
-<div class="container">
+<div class="container-fluid mt-4">
 
-    <h1 class="mb-4">Business Analytics</h1>
+    <!-- ================= HEADER ================= -->
 
-    <div class="row">
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <div class="col-md-4">
+        <div>
+            <h2>Business Analytics Dashboard</h2>
+            <p class="text-muted">
+                Decision Support System for SMEs
+            </p>
+        </div>
 
-            <div class="card mb-3">
+        <div>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+
+                Dashboard
+
+            </a>
+
+            <button class="btn btn-success" disabled>
+                Generate Report (Coming Soon)
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ================= KPI CARDS ================= -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-success">
 
                 <div class="card-body">
 
-                    <h5>Total Revenue</h5>
+                    <h6>Total Revenue</h6>
 
-                    <h2>KES {{ total_revenue }}</h2>
+                    <h3 class="text-success">
 
-                    <p>Total income generated from sales.</p>
+                        KES {{ total_revenue }}
+
+                    </h3>
 
                 </div>
 
@@ -26,17 +55,19 @@
 
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
 
-            <div class="card mb-3">
+            <div class="card shadow-sm border-danger">
 
                 <div class="card-body">
 
-                    <h5>Total Expenses</h5>
+                    <h6>Total Expenses</h6>
 
-                    <h2>KES {{ total_expenses }}</h2>
+                    <h3 class="text-danger">
 
-                    <p>Total operational expenses recorded.</p>
+                        KES {{ total_expenses }}
+
+                    </h3>
 
                 </div>
 
@@ -44,17 +75,39 @@
 
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
 
-            <div class="card mb-3">
+            <div class="card shadow-sm border-primary">
 
                 <div class="card-body">
 
-                    <h5>Net Profit</h5>
+                    <h6>Net Profit</h6>
 
-                    <h2>KES {{ net_profit }}</h2>
+                    <h3 class="text-primary">
 
-                    <p>Revenue minus Expenses.</p>
+                        KES {{ net_profit }}
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-warning">
+
+                <div class="card-body">
+
+                    <h6>Business Health</h6>
+
+                    <h3 class="text-warning">
+
+                        {{ health_score }}%
+
+                    </h3>
 
                 </div>
 
@@ -64,17 +117,173 @@
 
     </div>
 
-    <div class="col-md-4">
+    <!-- ================= CHARTS ================= -->
 
-    <div class="card mb-3">
+    <div class="row mb-4">
+
+        <div class="col-12">
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header">
+
+                    Revenue Trend
+
+                </div>
+
+                <div class="card-body" style="height:350px;">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-12">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+                Monthly Expenses
+            </div>
+
+            <div class="card-body" style="height:350px;">
+
+                <canvas id="expenseChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="col-12">
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header">
+
+                    Current Inventory Levels
+
+                </div>
+
+                <div class="card-body" style="height:350px;">
+
+                    <canvas id="inventoryChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= RISK ALERTS ================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-danger text-white">
+
+            Risk Alerts
+
+        </div>
 
         <div class="card-body">
 
-            <h5>Inventory Items</h5>
+            {% if alerts %}
 
-            <h2>{{ total_inventory }}</h2>
+                {% for alert in alerts %}
 
-            <p>Items currently tracked in inventory.</p>
+                    <div class="alert alert-warning">
+
+                        {{ alert }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="alert alert-success">
+
+                    No business risks detected.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- ================= RECOMMENDATIONS ================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-info text-white">
+
+            Recommendations
+
+        </div>
+
+        <div class="card-body">
+
+            {% for recommendation in recommendations %}
+
+                <div class="alert alert-info">
+
+                    {{ recommendation }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- ================= FORECAST ================= -->
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h5>Projected Revenue</h5>
+
+                    <h2 class="text-success">
+
+                        KES {{ forecast_revenue }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h5>Projected Profit</h5>
+
+                    <h2 class="text-primary">
+
+                        KES {{ forecast_profit }}
+
+                    </h2>
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -82,33 +291,152 @@
 
 </div>
 
-    <hr>
+<script>
 
-    <h3>Business Insights</h3>
+document.addEventListener("DOMContentLoaded", function () {
 
-    <ul>
+    const revenueLabels = JSON.parse('{{ sales_labels|escapejs }}');
+    const revenueData = JSON.parse('{{ sales_values|escapejs }}');
 
-        {% if net_profit > 0 %}
-            <li>The business is currently operating at a profit.</li>
-        {% elif net_profit < 0 %}
-            <li>The business is currently operating at a loss.</li>
-        {% else %}
-            <li>The business is currently breaking even.</li>
-        {% endif %}
+    const revenueCanvas = document.getElementById("revenueChart");
 
-        {% if total_expenses > total_revenue %}
-            <li>Expenses exceed revenue and cost reduction may be required.</li>
-        {% endif %}
+    if (revenueCanvas) {
 
-    </ul>
+        new Chart(revenueCanvas, {
 
-    <a href="{% url 'dashboard' %}"
-       class="btn btn-secondary">
+            type: "line",
 
-       Back to Dashboard
+            data: {
 
-    </a>
+                labels: revenueLabels,
 
-</div>
+                datasets: [{
+
+                    label: "Revenue (KES)",
+
+                    data: revenueData,
+
+                    borderWidth: 3,
+
+                    fill: false,
+
+                    tension: 0.3
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false
+
+            }
+
+        });
+
+    }
+
+    const expenseLabels = JSON.parse('{{ expense_labels|escapejs }}');
+    const expenseData = JSON.parse('{{ expense_values|escapejs }}');
+
+    const expenseCanvas = document.getElementById("expenseChart");
+ 
+    if (expenseCanvas) {
+
+        new Chart(expenseCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: expenseLabels,
+
+                datasets: [{
+
+                    label: "Expenses (KES)",
+
+                    data: expenseData,
+
+                    backgroundColor: "#dc3545"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+    const inventoryLabels = JSON.parse('{{ inventory_labels|escapejs }}');
+    const inventoryData = JSON.parse('{{ inventory_values|escapejs }}');
+
+    const inventoryCanvas = document.getElementById("inventoryChart");
+
+    if (inventoryCanvas) {
+
+        new Chart(inventoryCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: inventoryLabels,
+
+                datasets: [{
+
+                    label: "Stock Quantity",
+
+                    data: inventoryData,
+
+                    backgroundColor: "#198754"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
 
 {% endblock %}
