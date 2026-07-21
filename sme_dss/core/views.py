@@ -17,9 +17,10 @@ from django.db.models.functions import TruncMonth
 from django.db import models
 from .models import Sales, Expense, Inventory
 from decimal import Decimal
+from django.contrib.auth.decorators import login_required
 import json
 
-
+@login_required
 def dashboard(request):
 
     total_revenue = Sales.objects.aggregate(
@@ -50,6 +51,7 @@ def dashboard(request):
         context
     )
 
+@login_required
 def sales_list(request):
 
     sales = Sales.objects.all()
@@ -117,7 +119,7 @@ def delete_sale(request, id):
     return redirect('sales')
 
 
-
+@login_required
 def expense_list(request):
 
     expenses = Expense.objects.all()
@@ -184,6 +186,7 @@ def delete_expense(request, id):
 
     return redirect('expenses')
 
+@login_required
 def inventory_list(request):
 
     inventory = Inventory.objects.all()
@@ -250,6 +253,7 @@ def delete_inventory(request, id):
 
     return redirect('inventory')
 
+@login_required
 def analytics(request):
 
     total_revenue = (
@@ -435,5 +439,6 @@ def analytics(request):
         context
     )
 
+@login_required
 def reports(request):
     return render(request, "reports.html")
