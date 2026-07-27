@@ -2,15 +2,471 @@
 
 {% block content %}
 
-<div class="container mt-5">
+<div class="container-fluid">
 
-    <h2>Business Reports</h2>
+    <!-- ========================= -->
+    <!-- PAGE HEADER -->
+    <!-- ========================= -->
 
-    <p>This module is under development.</p>
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <a href="{% url 'analytics' %}" class="btn btn-primary">
-        Back to Analytics
-    </a>
+        <div>
+
+            <h2 class="fw-bold">
+                <i class="fas fa-file-alt text-primary"></i>
+                Business Reports
+            </h2>
+
+            <p class="text-muted">
+                View and export reports generated from your business data.
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'analytics' %}" class="btn btn-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+
+                Analytics
+
+            </a>
+
+            <a href="{% url 'generate_pdf' %}" class="btn btn-danger">
+
+                <i class="fas fa-file-pdf"></i>
+
+                Download PDF
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- SUMMARY CARDS -->
+    <!-- ========================= -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body text-center">
+
+                    <i class="fas fa-coins fa-2x text-success mb-3"></i>
+
+                    <h6>Total Sales</h6>
+
+                    <h3>KES {{ total_sales }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body text-center">
+
+                    <i class="fas fa-wallet fa-2x text-danger mb-3"></i>
+
+                    <h6>Total Expenses</h6>
+
+                    <h3>KES {{ total_expenses }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body text-center">
+
+                    <i class="fas fa-chart-line fa-2x text-primary mb-3"></i>
+
+                    <h6>Net Profit</h6>
+
+                    <h3>KES {{ profit }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-dark text-white">
+
+                <h5 class="mb-0">
+
+                Business Health
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-{{ health_class }}">
+
+                <strong>Status:</strong>
+
+                {{ health }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body text-center">
+
+                    <i class="fas fa-boxes fa-2x text-warning mb-3"></i>
+
+                    <h6>Inventory Items</h6>
+
+                    <h3>{{ products }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- SALES REPORT -->
+    <!-- ========================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">
+
+                Sales Report
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for sale in sales %}
+
+                        <tr>
+
+                            <td>{{ sale.product_name }}</td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>KES {{ sale.amount }}</td>
+                            <td>{{ sale.sale_date }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="4" class="text-center">
+
+                                No sales records found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- EXPENSE REPORT -->
+    <!-- ========================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-danger text-white">
+
+            <h5 class="mb-0">
+
+                Expense Report
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for expense in expenses %}
+
+                        <tr>
+
+                            <td>{{ expense.category }}</td>
+                            <td>KES {{ expense.amount }}</td>
+                            <td>{{ expense.expense_date }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="3" class="text-center">
+
+                                No expense records found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- INVENTORY REPORT -->
+    <!-- ========================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+
+            <h5 class="mb-0">
+
+                Inventory Report
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Reorder Level</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in inventory_items %}
+
+                        <tr>
+
+                            <td>{{ item.item_name }}</td>
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.reorder_level }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="4" class="text-center">
+
+                                No inventory records found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- LOW STOCK -->
+    <!-- ========================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-warning">
+
+            <h5 class="mb-0">
+
+                Low Stock Items
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Item</th>
+                            <th>Current Quantity</th>
+                            <th>Reorder Level</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in low_stock %}
+
+                        <tr>
+
+                            <td>{{ item.item_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.reorder_level }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="3" class="text-center">
+
+                                No low stock items.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-info text-white">
+
+            <h5 class="mb-0">
+
+                Business Recommendations
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <ul>
+
+                {% for recommendation in recommendations %}
+
+                    <li>{{ recommendation }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
 
 </div>
 

@@ -12,13 +12,82 @@ from .forms import (
     InventoryForm
 )
 
-from django.db.models import Sum, F
+from django.db.models import Sum, F, Count
 from django.db.models.functions import TruncMonth
 from django.db import models
 from .models import Sales, Expense, Inventory
 from decimal import Decimal
+from datetime import date
 from django.contrib.auth.decorators import login_required
 import json
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle,
+    Paragraph,
+    Spacer
+)
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import inch
+from django.http import HttpResponse
+from .helpers import read_uploaded_file
+from .helpers import import_dataframe
+
+df = read_uploaded_file(request.FILES["file"])
+
+field_mapping = {
+
+    "Product": "product_name",
+
+    "Qty": "quantity",
+
+    "Amount": "amount",
+
+    "Date": "sale_date"
+
+}
+
+records = import_dataframe(
+    df,
+    Sales,
+    field_mapping
+)
+
+field_mapping = {
+
+    "Category": "category",
+
+    "Amount": "amount",
+
+    "Date": "expense_date"
+
+}
+
+records = import_dataframe(
+    df,
+    Expense,
+    field_mapping
+)
+
+field_mapping = {
+
+    "Item": "item_name",
+
+    "Category": "category",
+
+    "Quantity": "quantity",
+
+    "Reorder Level": "reorder_level"
+
+}
+
+records = import_dataframe(
+    df,
+    Inventory,
+    field_mapping
+)
 
 @login_required
 def dashboard(request):
@@ -441,4 +510,350 @@ def analytics(request):
 
 @login_required
 def reports(request):
-    return render(request, "reports.html")
+
+    total_sales = Sales.objects.aggregate(
+        total=Sum("amount")
+    )["total"] or 0
+
+    total_expenses = Expense.objects.aggregate(
+        total=Sum("amount")
+    )["total"] or 0
+
+    total_inventory = Inventory.objects.aggregate(
+        total=Sum("quantity")
+    )["total"] or 0
+
+    total_products = Inventory.objects.count()
+
+    profit = total_sales - total_expenses
+    
+    if profit > 0:
+        health = "Healthy"
+        health_class = "success"
+    elif profit == 0:
+        health = "Break-even"
+        health_class = "warning"
+    else:
+        health = "Needs Attention"
+        health_class = "danger"
+
+    recommendations = []
+
+    if profit < 0:
+        recommendations.append(
+            "Reduce business expenses to improve profitability."
+        )
+
+    if Inventory.objects.filter(
+            quantity__lte=F("reorder_level")
+        ).exists():
+
+        recommendations.append(
+            "Restock low inventory items."
+        )
+    if total_sales == 0:
+
+        recommendations.append(
+            "Increase sales through promotions and marketing."
+        )
+
+    if not recommendations:
+
+        recommendations.append(
+            "Business performance is satisfactory. Continue monitoring operations."
+        )
+
+    low_stock = Inventory.objects.filter(
+        quantity__lte=F("reorder_level")
+    )
+
+    context = {
+
+        "today": date.today(),
+
+        "total_sales": total_sales,
+
+        "total_expenses": total_expenses,
+
+        "profit": profit,
+
+        "health": health,
+
+        "health_class": health_class,
+
+        "recommendations": recommendations,
+
+        "inventory": total_inventory,
+
+        "products": total_products,
+
+        "low_stock": low_stock,
+
+        "sales": Sales.objects.all(),
+
+        "expenses": Expense.objects.all(),
+
+        "inventory_items": Inventory.objects.all(),
+
+    }
+
+    return render(
+        request,
+        "reports.html",
+        context
+    )
+
+def add_page_footer(canvas, doc):
+
+    canvas.saveState()
+
+    canvas.setFont("Helvetica", 9)
+
+    canvas.drawString(
+        inch,
+        0.5 * inch,
+        f"Generated on: {date.today():%d %B %Y}"
+    )
+
+    canvas.drawRightString(
+        7.5 * inch,
+        0.5 * inch,
+        f"Page {doc.page}"
+    )
+
+    canvas.restoreState()
+
+@login_required
+def generate_pdf(request):
+
+    response = HttpResponse(content_type='application/pdf')
+
+    response['Content-Disposition'] = 'attachment; filename="SME_Report.pdf"'
+
+    doc = SimpleDocTemplate(response, pagesize=letter)
+
+    styles = getSampleStyleSheet()
+
+    elements = []
+
+    elements.append(Paragraph("<b>SME Decision Support System</b>", styles['Title']))
+    elements.append(Paragraph("Business Performance Report", styles['Heading2']))
+    elements.append(Spacer(1, 20))
+
+    total_sales = Sales.objects.aggregate(Sum("amount"))["amount__sum"] or 0
+    total_expenses = Expense.objects.aggregate(Sum("amount"))["amount__sum"] or 0
+    profit = total_sales - total_expenses
+
+    if profit > 0:
+        health = "Healthy"
+    elif profit == 0:
+        health = "Break-even"
+    else:
+        health = "Needs Attention"
+
+    summary = [
+
+        ["Metric", "Value"],
+
+        ["Total Sales", f"KES {total_sales}"],
+
+        ["Total Expenses", f"KES {total_expenses}"],
+
+        ["Net Profit", f"KES {profit}"],
+
+        ["Business Health",health]
+
+    ]
+
+    table = Table(summary)
+
+    table.setStyle(TableStyle([
+
+        ("BACKGROUND", (0,0), (-1,0), colors.darkblue),
+
+        ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+
+        ("GRID", (0,0), (-1,-1), 1, colors.black),
+
+        ("BACKGROUND", (0,1), (-1,-1), colors.beige),
+
+        ("ALIGN", (0,0), (-1,-1), "CENTER"),
+
+        ("BOTTOMPADDING", (0,0), (-1,0), 12),
+
+    ]))
+
+    elements.append(table)
+
+    elements.append(Spacer(1,20))
+
+    elements.append(Paragraph("<b>Sales Records</b>", styles['Heading2']))
+
+    sales_data = [
+
+        ["Product", "Qty", "Amount", "Date"]
+
+    ]
+
+    for sale in Sales.objects.all():
+
+        sales_data.append([
+
+            sale.product_name,
+
+            str(sale.quantity),
+
+            f"KES {sale.amount}",
+
+            str(sale.sale_date)
+
+        ])
+
+    sales_table = Table(sales_data)
+
+    sales_table.setStyle(TableStyle([
+
+        ("GRID",(0,0),(-1,-1),1,colors.grey),
+
+        ("BACKGROUND",(0,0),(-1,0),colors.lightblue),
+
+        ("ALIGN",(0,0),(-1,-1),"CENTER")
+
+    ]))
+
+    elements.append(sales_table)
+
+    elements.append(Paragraph("<b>Expense Records</b>", styles["Heading2"]))
+
+    expense_data = [
+        ["Category", "Amount", "Date"]
+    ]
+
+    for expense in Expense.objects.all():
+
+        expense_data.append([
+            expense.category,
+            f"KES {expense.amount}",
+            str(expense.expense_date)
+        ])
+
+    expense_table = Table(expense_data)
+
+    expense_table.setStyle(TableStyle([
+        ("GRID", (0,0), (-1,-1), 1, colors.grey),
+        ("BACKGROUND", (0,0), (-1,0), colors.lightcoral),
+        ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+        ("ALIGN", (0,0), (-1,-1), "CENTER")
+    ]))
+
+    elements.append(expense_table)
+    elements.append(Spacer(1,20))
+
+    elements.append(Paragraph("<b>Inventory Report</b>", styles["Heading2"]))
+
+    inventory_data = [
+        ["Item", "Category", "Quantity", "Reorder Level"]
+    ]
+
+    for item in Inventory.objects.all():
+
+        inventory_data.append([
+            item.item_name,
+            item.category,
+            str(item.quantity),
+            str(item.reorder_level)
+        ])
+
+    inventory_table = Table(inventory_data)
+
+    inventory_table.setStyle(TableStyle([ 
+        ("GRID", (0,0), (-1,-1), 1, colors.grey),
+        ("BACKGROUND", (0,0), (-1,0), colors.darkgreen),
+        ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+        ("ALIGN", (0,0), (-1,-1), "CENTER")
+    ]))
+
+    elements.append(inventory_table)
+    elements.append(Spacer(1,20))
+
+    elements.append(
+        Paragraph(
+            "<b>Business Recommendations</b>",
+            styles["Heading2"]
+        )
+    )
+    
+    recommendations = []
+
+    if profit < 0:
+
+        recommendations.append(
+            "• Reduce operating expenses."
+        )
+
+    if Inventory.objects.filter(
+            quantity__lte=F("reorder_level")
+        ).exists():
+
+        recommendations.append(
+            "• Restock low inventory items."
+        )
+
+
+    if total_sales == 0:
+
+        recommendations.append(
+            "• Improve sales through marketing."
+        )
+
+    if not recommendations:
+
+        recommendations.append(
+            "• Business is performing well."
+        )
+
+    for rec in recommendations:
+
+        elements.append(
+            Paragraph(rec, styles["BodyText"])
+       )
+
+    elements.append(Paragraph("<b>Low Stock Items</b>", styles["Heading2"]))
+
+    low_stock_data = [
+        ["Item", "Quantity", "Reorder Level"]
+    ]
+
+    for item in Inventory.objects.filter(quantity__lte=F("reorder_level")):
+
+        low_stock_data.append([
+            item.item_name,
+            str(item.quantity),
+            str(item.reorder_level)
+        ])
+
+    if len(low_stock_data) == 1:
+        low_stock_data.append([
+            "No low stock items",
+            "-",
+            "-"
+        ])
+
+    low_stock_table = Table(low_stock_data)
+
+    low_stock_table.setStyle(TableStyle([
+        ("GRID", (0,0), (-1,-1), 1, colors.grey),
+        ("BACKGROUND", (0,0), (-1,0), colors.orange),
+        ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+        ("ALIGN", (0,0), (-1,-1), "CENTER")
+    ]))
+
+    elements.append(low_stock_table)
+
+    doc.build(
+        elements,
+        onFirstPage=add_page_footer,
+        onLaterPages=add_page_footer
+    )
+
+    return response

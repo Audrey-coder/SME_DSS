@@ -19,7 +19,7 @@ urlpatterns = [
     ),
 
     path(
-        '',
+        'dashboard/',
         views.dashboard,
         name='dashboard'
     ),
@@ -46,7 +46,7 @@ urlpatterns = [
     'expenses/update/<int:id>/',
     views.update_expense,
     name='update_expense'
-),
+    ),
 
 path(
     'expenses/delete/<int:id>/',
@@ -89,5 +89,23 @@ path(
     views.reports,
     name="reports"
 ),
+
+path(
+    "generate-pdf/",
+    views.generate_pdf,
+    name="generate_pdf"
+),
+
+path("sales/upload/", 
+     views.upload_sales, 
+     name="upload_sales"),
+
+path("expenses/upload/", 
+     views.upload_expenses, 
+     name="upload_expenses"),
+
+path("inventory/upload/", 
+     views.upload_inventory, 
+     name="upload_inventory"),
 
 ]
