@@ -34,85 +34,90 @@
 
     <!-- ================= KPI CARDS ================= -->
 
-    <div class="row mb-4">
+    <div class="row g-4 mb-4">
 
         <div class="col-md-3">
-
-            <div class="card shadow-sm border-success">
-
-                <div class="card-body">
-
+            <div class="card shadow border-0">
+                <div class="card-body text-center">
                     <h6>Total Revenue</h6>
-
                     <h3 class="text-success">
-
-                        KES {{ total_revenue }}
-
+                        KES {{ total_revenue|floatformat:2 }}
                     </h3>
-
                 </div>
-
             </div>
-
         </div>
 
         <div class="col-md-3">
-
-            <div class="card shadow-sm border-danger">
-
-                <div class="card-body">
-
+            <div class="card shadow border-0">
+                <div class="card-body text-center">
                     <h6>Total Expenses</h6>
-
                     <h3 class="text-danger">
-
-                        KES {{ total_expenses }}
-
+                        KES {{ total_expenses|floatformat:2 }}
                     </h3>
-
                 </div>
-
             </div>
-
         </div>
 
         <div class="col-md-3">
-
-            <div class="card shadow-sm border-primary">
-
-                <div class="card-body">
-
+            <div class="card shadow border-0">
+                <div class="card-body text-center">
                     <h6>Net Profit</h6>
 
-                    <h3 class="text-primary">
-
-                        KES {{ net_profit }}
-
+                    {% if net_profit >= 0 %}
+                    <h3 class="text-success">
+                        KES {{ net_profit|floatformat:2 }}
                     </h3>
+                    {% else %}
+                    <h3 class="text-danger">
+                        KES {{ net_profit|floatformat:2 }}
+                    </h3>
+                    {% endif %}
 
                 </div>
-
             </div>
-
         </div>
 
         <div class="col-md-3">
-
-            <div class="card shadow-sm border-warning">
-
-                <div class="card-body">
+            <div class="card shadow border-0">
+                <div class="card-body text-center">
 
                     <h6>Business Health</h6>
 
-                    <h3 class="text-warning">
+                    <h1 class="text-primary">
+                        {{ health_score }}
+                    </h1>
 
-                        {{ health_score }}%
-
-                    </h3>
+                    <strong>{{ health_status }}</strong>
 
                 </div>
-
             </div>
+        </div>
+    
+    </div>
+
+    <div class="card shadow mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            Decision Summary
+
+        </div>
+
+        <div class="card-body">
+
+            <ul class="list-group list-group-flush">
+
+                {% for item in decision_summary %}
+
+                <li class="list-group-item">
+
+                    {{ item }}
+
+                </li>
+
+                {% endfor %}
+
+            </ul>
 
         </div>
 
@@ -220,9 +225,9 @@
 
     <!-- ================= RECOMMENDATIONS ================= -->
 
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow mb-4">
 
-        <div class="card-header bg-info text-white">
+        <div class="card-header bg-success text-white">
 
             Recommendations
 
@@ -230,15 +235,98 @@
 
         <div class="card-body">
 
-            {% for recommendation in recommendations %}
+            <ul class="list-group">
 
-                <div class="alert alert-info">
+                {% for recommendation in recommendations %}
 
-                    {{ recommendation }}
+                <li class="list-group-item">
+
+                    ✅ {{ recommendation }}
+
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <!-- Top Products -->
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-info text-white">
+
+                    Top Selling Products
+
+     
+                </div>
+
+                <div class="card-body">
+
+                    <ol>
+
+                        {% for product in top_products %}
+
+                    <li>
+
+                        {{ product.product_name }}
+
+                        ({{ product.total_sold }} units)
+
+                    </li>
+
+                    {% endfor %}
+
+                    </ol>
 
                 </div>
 
-            {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <!-- Business Insights -->
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-warning text-white">
+
+                    Business Insights
+
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+
+                        <strong>Average Sale</strong>
+
+                        KES {{ average_sale|floatformat:2 }}
+
+                    </p>
+
+                    {% if highest_sale %}
+
+                    <p>
+
+                        <strong>Largest Sale</strong>
+
+                        {{ highest_sale.product_name }}
+
+                        (KES {{ highest_sale.amount }})
+
+                    </p>
+
+                    {% endif %}        
+
+                </div>
 
         </div>
 
@@ -278,7 +366,7 @@
 
                     <h2 class="text-primary">
 
-                        KES {{ forecast_profit }}
+                        KES {{ forecast_profit | floatformat:2 }}
 
                     </h2>
 

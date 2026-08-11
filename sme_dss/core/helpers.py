@@ -53,7 +53,7 @@ def import_dataframe(df, model, field_mapping):
 
             data[model_field] = row[excel_column]
 
-        model.objects.create(**data)
+        model.objects.get_or_create(**data)
 
         imported += 1
 

@@ -10,7 +10,7 @@
         <div class="card">
             <div class="card-body">
                 <h5>Total Revenue</h5>
-                <h3>KES {{ total_revenue }}</h3>
+                <h3>KES {{ total_revenue | floatformat:2 }}</h3>
             </div>
         </div>
     </div>
@@ -19,7 +19,7 @@
         <div class="card">
             <div class="card-body">
                 <h5>Total Expenses</h5>
-                <h3>KES {{ total_expenses }}</h3>
+                <h3>KES {{ total_expenses | floatformat:2 }}</h3>
             </div>
         </div>
     </div>
@@ -28,7 +28,7 @@
         <div class="card">
             <div class="card-body">
                 <h5>Net Profit</h5>
-                <h3>KES {{ net_profit }}</h3>
+                <h3>KES {{ net_profit | floatformat:2 }}</h3>
             </div>
         </div>
     </div>

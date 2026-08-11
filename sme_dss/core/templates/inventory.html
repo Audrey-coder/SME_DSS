@@ -14,10 +14,66 @@
     Add Item
 </button>
 
-<a href="{% url 'upload_inventory' %}" class="btn btn-success">
-    <i class="fas fa-upload me-2"></i>
+<button class="btn btn-success"
+        data-bs-toggle="modal"
+        data-bs-target="#uploadModal">
+    <i class="fas fa-upload"></i>
     Upload CSV/Excel
-</a>
+</button>
+
+<p class="text-muted">
+    Displaying {{ inventory_items.start_index }}–{{ inventory_items.end_index }}
+    of {{ inventory_items.paginator.count }} inventory records.
+</p>
+
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'upload_inventory' %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Inventory Data</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="file"
+                           name="file"
+                           class="form-control"
+                           accept=".csv,.xlsx,.xls"
+                           required>
+
+                    <small class="text-muted">
+                        Supported formats: CSV, XLSX, XLS
+                    </small>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        Upload
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
 
 <br><br>
 
@@ -30,11 +86,10 @@
     <th>Actions</th>
 </tr>
 
-{% for item in inventory %}
+{% for item in inventory_items %}
 
 <tr>
 
-```
 <td>{{ item.item_name }}</td>
 
 <td>{{ item.quantity }}</td>
@@ -56,13 +111,56 @@
     </a>
 
 </td>
-```
 
 </tr>
 
 {% endfor %}
 
 </table>
+
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+
+        {% if inventory_items.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link" href="?page={{ inventory_items.previous_page_number }}">
+                    Previous
+                </a>
+            </li>
+        {% endif %}
+
+        {% for num in inventory_items.paginator.page_range %}
+            {% if num == inventory_items.number %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% elif num >= inventory_items.number|add:"-2" and num <= inventory_items.number|add:"2" %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if inventory_items.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ inventory_items.next_page_number }}">
+                    Next
+                </a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link" href="?page={{ inventory_items.paginator.num_pages }}">
+                    Last
+                </a>
+            </li>
+        {% endif %}
+
+    </ul>
+</nav>
 
 <div id="inventoryModal"
      style="display:none;
@@ -73,7 +171,7 @@
             padding:20px;
             border:1px solid black;">
 
-```
+
 <h2>Add Inventory Item</h2>
 
 <form method="POST">
@@ -91,7 +189,7 @@
 <button onclick="closeModal()">
     Close
 </button>
-```
+
 
 </div>
 
